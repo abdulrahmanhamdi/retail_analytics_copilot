@@ -146,12 +146,23 @@ def nl2sql_node(state: AgentState) -> AgentState:
     plan = state.get("plan", {})
     schema = state.get("schema", {})
 
-    # IMPORTANT: Use db_schema here to match the updated signature
-    sql = nl2sql_module(question, plan, db_schema=schema) or ""
-    sql = sql.strip().rstrip(";")
+    # Generate raw SQL from LLM
+    raw_sql = nl2sql_module(question, plan, db_schema=schema) or ""
     
-    print(f"[⌨️ SQL Generated] {sql}")
-    return {**state, "sql": sql}
+    # --- CLEANING LOGIC START ---
+    # 1. Remove markdown code blocks if present
+    clean_sql = raw_sql.replace("```sql", "").replace("```", "")
+    
+    # 2. Split by semicolon and take only the first part (the actual query)
+    if ";" in clean_sql:
+        clean_sql = clean_sql.split(";")[0]
+        
+    # 3. Strip whitespace
+    clean_sql = clean_sql.strip()
+    # --- CLEANING LOGIC END ---
+
+    print(f"[⌨️ SQL Generated] {clean_sql}")
+    return {**state, "sql": clean_sql}
 
 
 def executor_node(state: AgentState) -> AgentState:

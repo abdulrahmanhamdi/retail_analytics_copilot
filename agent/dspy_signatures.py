@@ -86,6 +86,18 @@ class PlannerModule(dspy.Module):
         # Return as a simple dict wrapper since graph expects a dict
         return {"steps": pred.plan}
 
+class RouterModule(dspy.Module):
+    """
+    DSPy-powered classifier model based on RouterSignature.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.model = dspy.Predict(RouterSignature)
+
+    def forward(self, question: str) -> str:
+        pred = self.model(question=question)
+        return pred.route.strip().split()[0].lower()
 
 class NL2SQLModule(dspy.Module):
     def __init__(self):
