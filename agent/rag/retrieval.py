@@ -116,6 +116,7 @@ class TfidfRetriever:
         pattern = os.path.join(docs_dir, "*.md")
         for filepath in glob.glob(pattern):
             filename = os.path.basename(filepath)
+            source_name = os.path.splitext(filename)[0]  # e.g. "marketing_calendar"
 
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -129,11 +130,11 @@ class TfidfRetriever:
                 if len(part) < self.min_chunk_length:
                     continue
 
-                chunk_id = f"{filename}::chunk{part_idx}"
+                chunk_id = f"{source_name}::chunk{part_idx}"
                 chunks.append(
                     DocChunk(
                         chunk_id=chunk_id,
-                        source=filename,
+                        source=source_name,
                         text=part,
                     )
                 )
